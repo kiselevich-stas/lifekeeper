@@ -85,7 +85,7 @@ onMounted(async () => {
       @open-records="router.push('/records')"
     />
 
-    <section class="dashboard-grid" style="margin-top: 22px">
+    <section class="dashboard-grid dashboard-section dashboard-section--delay-1" style="margin-top: 22px">
       <div class="stack">
         <section class="card card--product">
           <div class="card__body">
@@ -155,7 +155,7 @@ onMounted(async () => {
       </aside>
     </section>
 
-    <section class="card card--flat" style="margin-top: 22px">
+    <section class="card card--flat dashboard-section dashboard-section--delay-2" style="margin-top: 22px">
       <div class="card__body">
         <header class="section-header">
           <div>

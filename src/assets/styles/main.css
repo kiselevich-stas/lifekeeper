@@ -845,6 +845,32 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
 }
 
+.dashboard-section {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: section-rise-in 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
+.dashboard-section--delay-1 {
+  animation-delay: 0.16s;
+}
+
+.dashboard-section--delay-2 {
+  animation-delay: 0.3s;
+}
+
+@keyframes section-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .auth-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
