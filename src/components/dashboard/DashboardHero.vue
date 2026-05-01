@@ -9,6 +9,7 @@ defineProps<{
 
 const emit = defineEmits<{
   create: []
+  openRecords: []
 }>()
 </script>
 
@@ -32,8 +33,8 @@ const emit = defineEmits<{
           Добавить запись
         </AppButton>
 
-        <AppButton size="lg" variant="secondary">
-          Импортировать файл
+        <AppButton size="lg" variant="secondary" @click="emit('openRecords')">
+          Открыть все записи
         </AppButton>
       </div>
     </div>

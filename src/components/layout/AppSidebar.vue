@@ -38,17 +38,17 @@ async function handleLogout() {
     <nav class="sidebar__nav" aria-label="Основная навигация">
       <RouterLink to="/" class="sidebar__link">
         <span class="sidebar__link-icon">⌘</span>
-        <span class="sidebar__link-text">Dashboard</span>
+        <span class="sidebar__link-text">Главная</span>
       </RouterLink>
 
-      <a class="sidebar__link" href="#items">
+      <RouterLink to="/records" class="sidebar__link">
         <span class="sidebar__link-icon">□</span>
         <span class="sidebar__link-text">Записи</span>
-      </a>
+      </RouterLink>
 
       <a class="sidebar__link" href="#priority">
         <span class="sidebar__link-icon">!</span>
-        <span class="sidebar__link-text">Приоритет</span>
+        <span class="sidebar__link-text">Ближайшее</span>
       </a>
     </nav>
 

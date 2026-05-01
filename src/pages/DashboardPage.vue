@@ -1,26 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import DashboardHero from '@/components/dashboard/DashboardHero.vue'
 import PriorityPanel from '@/components/dashboard/PriorityPanel.vue'
-import LifeItemCard from '@/components/life/LifeItemCard.vue'
 import LifeItemForm from '@/components/life/LifeItemForm.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import AppSelect from '@/components/ui/AppSelect.vue'
 import StatCard from '@/components/ui/StatCard.vue'
-import {
-  LIFE_ITEM_FILTER_CATEGORY_OPTIONS,
-  LIFE_ITEM_STATUS_OPTIONS,
-} from '@/constants/lifeItem'
 import { useFocusScore } from '@/composables/useFocusScore'
-import { useLifeItemFilters } from '@/composables/useLifeItemFilters'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useLifeItemsStore } from '@/stores/lifeItems'
 import { useToastStore } from '@/stores/toast'
+import { formatDateRu, formatDaysLeft, getDaysUntil } from '@/utils/date'
 import { getErrorMessage } from '@/utils/error'
 
+const router = useRouter()
 const lifeItemsStore = useLifeItemsStore()
 const toast = useToastStore()
 const {
@@ -33,16 +28,6 @@ const {
 } = storeToRefs(lifeItemsStore)
 
 const isCreateModalOpen = ref(false)
-const search = ref('')
-const selectedCategory = ref('')
-const selectedStatus = ref('')
-
-const { filteredItems } = useLifeItemFilters(items, {
-  search,
-  category: selectedCategory,
-  status: selectedStatus,
-})
-
 const { focusScore } = useFocusScore(items)
 
 const priorityItems = computed(() => [
@@ -50,35 +35,39 @@ const priorityItems = computed(() => [
   ...soonItems.value,
 ].slice(0, 4))
 
+const nearestItems = computed(() =>
+  [...items.value]
+    .filter((item) => !item.is_done)
+    .sort((left, right) => getDaysUntil(left.due_date) - getDaysUntil(right.due_date))
+    .slice(0, 5),
+)
+
+const tips = computed(() => {
+  if (expiredItems.value.length > 0) {
+    return [
+      'Сначала закрой просроченные записи: они сильнее всего бьют по порядку.',
+      'Проверь документы и платежи с фиксированной датой, чтобы быстро вернуть контроль.',
+      'После завершения срочной записи сразу обнови следующую дату, если она повторяется.',
+    ]
+  }
+
+  if (soonItems.value.length > 0) {
+    return [
+      'Лучшее время заняться ближайшими событиями именно сейчас, пока они не стали просроченными.',
+      'К записям с оплатой или продлением полезно добавлять сумму и короткую заметку с деталями.',
+      'Если срок повторяется, фиксируй следующий период сразу после выполнения.',
+    ]
+  }
+
+  return [
+    'Сейчас система в хорошем состоянии: можно спокойно добавить подписки, гарантии и бытовые напоминания.',
+    'Раз в неделю просматривай ближайшие события, чтобы не копить срочные задачи.',
+    'Для регулярных расходов удобно держать отдельные записи по каждому сервису.',
+  ]
+})
+
 async function handleCreated() {
   isCreateModalOpen.value = false
-}
-
-async function handleArchive(id: string) {
-  try {
-    await lifeItemsStore.archiveItem(id)
-    toast.success('Запись архивирована')
-  } catch (error) {
-    toast.error('Не удалось архивировать', getErrorMessage(error, 'Попробуй ещё раз.'))
-  }
-}
-
-async function handleRemove(id: string) {
-  try {
-    await lifeItemsStore.removeItem(id)
-    toast.success('Запись удалена')
-  } catch (error) {
-    toast.error('Не удалось удалить', getErrorMessage(error, 'Попробуй ещё раз.'))
-  }
-}
-
-async function handleToggleDone(id: string, value: boolean) {
-  try {
-    await lifeItemsStore.updateItem(id, { is_done: value })
-    toast.success(value ? 'Отмечено как готовое' : 'Запись возвращена в работу')
-  } catch (error) {
-    toast.error('Не удалось обновить запись', getErrorMessage(error, 'Попробуй ещё раз.'))
-  }
 }
 
 onMounted(async () => {
@@ -97,6 +86,7 @@ onMounted(async () => {
       :expired-count="expiredItems.length"
       :soon-count="soonItems.length"
       @create="isCreateModalOpen = true"
+      @open-records="router.push('/records')"
     />
 
     <section class="stats-grid">
@@ -135,32 +125,20 @@ onMounted(async () => {
 
     <section class="dashboard-grid" style="margin-top: 22px">
       <div class="stack">
-        <section id="items" class="card card--product">
+        <section class="card card--product">
           <div class="card__body">
             <header class="section-header">
               <div>
-                <h2 class="section-header__title">Мои сроки</h2>
+                <h2 class="section-header__title">Ближайшие события</h2>
                 <p class="section-header__description">
-                  Управляй важными сроками и быстро находи нужную запись.
+                  Самые близкие записи, чтобы быстро понять, что требует внимания сейчас.
                 </p>
               </div>
 
-              <AppButton @click="isCreateModalOpen = true">Добавить</AppButton>
+              <AppButton variant="secondary" @click="router.push('/records')">
+                Все записи
+              </AppButton>
             </header>
-
-            <div class="filters-grid">
-              <AppInput v-model="search" placeholder="Поиск по названию" />
-
-              <AppSelect
-                v-model="selectedCategory"
-                :options="LIFE_ITEM_FILTER_CATEGORY_OPTIONS"
-              />
-
-              <AppSelect
-                v-model="selectedStatus"
-                :options="LIFE_ITEM_STATUS_OPTIONS"
-              />
-            </div>
 
             <p v-if="isLoading" class="state-text">Загружаем записи...</p>
 
@@ -168,15 +146,23 @@ onMounted(async () => {
               {{ errorMessage }}
             </p>
 
-            <div v-else-if="filteredItems.length" class="items-list">
-              <LifeItemCard
-                v-for="item in filteredItems"
+            <div v-else-if="nearestItems.length" class="upcoming-list">
+              <RouterLink
+                v-for="item in nearestItems"
                 :key="item.id"
-                :item="item"
-                @archive="handleArchive"
-                @remove="handleRemove"
-                @toggle-done="handleToggleDone"
-              />
+                :to="`/items/${item.id}`"
+                class="upcoming-card"
+              >
+                <div class="upcoming-card__main">
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ formatDateRu(item.due_date) }}</span>
+                </div>
+
+                <div class="upcoming-card__side">
+                  <b>{{ formatDaysLeft(getDaysUntil(item.due_date), item.is_done) }}</b>
+                  <small>до события</small>
+                </div>
+              </RouterLink>
             </div>
 
             <p v-else class="state-text">
@@ -193,13 +179,23 @@ onMounted(async () => {
           <div class="card__body">
             <header class="section-header">
               <div>
-                <h2 class="section-header__title">Совет</h2>
+                <h2 class="section-header__title">Советы</h2>
                 <p class="section-header__description">
-                  Начни с документов и платежей: паспорт, права, ОСАГО, страховка,
-                  подписки и гарантии.
+                  Короткие рекомендации на основе текущего состояния твоих записей.
                 </p>
               </div>
             </header>
+
+            <div class="tips-list">
+              <article
+                v-for="(tip, index) in tips"
+                :key="tip"
+                class="tip-card"
+              >
+                <span class="tip-card__index">0{{ index + 1 }}</span>
+                <p>{{ tip }}</p>
+              </article>
+            </div>
           </div>
         </section>
       </aside>

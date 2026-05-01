@@ -3,6 +3,7 @@ import DashboardPage from '@/pages/DashboardPage.vue'
 import ItemDetailsPage from '@/pages/ItemDetailsPage.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
+import RecordsPage from '@/pages/RecordsPage.vue'
 import { useAuthStore } from '@/stores/auth'
 
 export const router = createRouter({
@@ -12,6 +13,12 @@ export const router = createRouter({
       path: '/',
       name: 'dashboard',
       component: DashboardPage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/records',
+      name: 'records',
+      component: RecordsPage,
       meta: { requiresAuth: true },
     },
     {

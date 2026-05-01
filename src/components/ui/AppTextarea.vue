@@ -64,18 +64,21 @@ function handleInput(event: Event) {
 }
 
 .field__label {
-  color: var(--color-muted-strong);
-  font-size: 13px;
-  font-weight: 850;
+  color: #d8e1f0;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .field__shell {
   display: grid;
   min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border: 1px solid rgb(148 163 184 / 0.18);
+  border-radius: 18px;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.045));
+    radial-gradient(circle at top left, rgb(34 211 238 / 0.06), transparent 8rem),
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.04));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
     0 10px 24px rgb(0 0 0 / 0.12);
@@ -88,7 +91,8 @@ function handleInput(event: Event) {
 .field__shell:focus-within {
   border-color: rgb(124 58 237 / 0.72);
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.105), rgb(255 255 255 / 0.06));
+    radial-gradient(circle at top left, rgb(34 211 238 / 0.1), transparent 10rem),
+    linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.06));
   box-shadow:
     0 0 0 4px rgb(124 58 237 / 0.16),
     inset 0 1px 0 rgb(255 255 255 / 0.08);

@@ -58,11 +58,12 @@ const classes = computed(() => [
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 16px;
+  overflow: hidden;
+  border-radius: 18px;
   outline: none;
   font-weight: 850;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   user-select: none;
   transition:
@@ -83,6 +84,18 @@ const classes = computed(() => [
   opacity: 0;
   background: linear-gradient(135deg, rgb(255 255 255 / 0.18), transparent 42%);
   transition: opacity 0.18s ease;
+}
+
+.app-button::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto auto -18%;
+  width: 90px;
+  height: 170%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 72%);
+  opacity: 0.28;
+  transform: rotate(20deg);
+  pointer-events: none;
 }
 
 .app-button:hover:not(:disabled) {
@@ -107,22 +120,22 @@ const classes = computed(() => [
 }
 
 .app-button--sm {
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 13px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 14px;
   font-size: 13px;
 }
 
 .app-button--md {
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 46px;
+  padding: 0 19px;
   font-size: 14px;
 }
 
 .app-button--lg {
-  min-height: 52px;
-  padding: 0 22px;
-  border-radius: 18px;
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: 20px;
   font-size: 15px;
 }
 
@@ -133,24 +146,24 @@ const classes = computed(() => [
 .app-button--primary {
   color: #fff;
   background:
-    radial-gradient(circle at 20% 0%, rgb(255 255 255 / 0.26), transparent 24px),
-    linear-gradient(135deg, #7c3aed, #2563eb 58%, #0891b2);
+    radial-gradient(circle at 18% 0%, rgb(255 255 255 / 0.34), transparent 26px),
+    linear-gradient(135deg, #7c3aed, #2563eb 54%, #14b8a6);
   box-shadow:
-    0 16px 34px rgb(124 58 237 / 0.34),
+    0 18px 38px rgb(37 99 235 / 0.28),
     inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 
 .app-button--primary:hover:not(:disabled) {
   box-shadow:
-    0 20px 42px rgb(124 58 237 / 0.44),
+    0 24px 46px rgb(37 99 235 / 0.36),
     inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 
 .app-button--secondary {
   color: var(--color-text);
-  border-color: var(--color-border);
+  border-color: rgb(148 163 184 / 0.2);
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.055));
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.06));
   box-shadow:
     var(--shadow-xs),
     inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -164,14 +177,14 @@ const classes = computed(() => [
 
 .app-button--ghost {
   color: var(--color-muted-strong);
-  border-color: transparent;
-  background: transparent;
+  border-color: rgb(255 255 255 / 0.04);
+  background: rgb(255 255 255 / 0.02);
 }
 
 .app-button--ghost:hover:not(:disabled) {
   color: var(--color-text);
-  border-color: var(--color-border);
-  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(124 58 237 / 0.24);
+  background: rgb(255 255 255 / 0.08);
 }
 
 .app-button--danger {
