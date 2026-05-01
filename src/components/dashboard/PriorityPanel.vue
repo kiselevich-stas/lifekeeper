@@ -4,9 +4,11 @@ import type { LifeItem } from '@/types/lifeItem'
 withDefaults(
   defineProps<{
     items: LifeItem[]
+    loading?: boolean
   }>(),
   {
     items: () => [],
+    loading: false,
   },
 )
 </script>
@@ -21,7 +23,22 @@ withDefaults(
         </div>
       </header>
 
-      <div v-if="items.length" class="mini-list" style="margin-top: 18px">
+      <div v-if="loading" class="mini-list" style="margin-top: 18px">
+        <article
+          v-for="index in 4"
+          :key="index"
+          class="mini-item"
+        >
+          <div style="min-width: 0; flex: 1 1 auto;">
+            <div class="skeleton-line skeleton-line--title" />
+            <div class="skeleton-line skeleton-line--meta" style="margin-top: 8px;" />
+          </div>
+
+          <div class="skeleton-line skeleton-line--icon" />
+        </article>
+      </div>
+
+      <div v-else-if="items.length" class="mini-list" style="margin-top: 18px">
         <RouterLink
           v-for="item in items"
           :key="item.id"
