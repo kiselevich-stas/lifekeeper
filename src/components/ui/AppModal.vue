@@ -83,11 +83,11 @@ function closeModal() {
 .modal__content {
   position: relative;
   z-index: 1;
-  width: min(760px, 100%);
+  width: min(780px, 100%);
   max-height: min(860px, calc(100vh - 40px));
   overflow: auto;
   border: 1px solid var(--color-border-strong);
-  border-radius: 30px;
+  border-radius: 34px;
   background:
     radial-gradient(circle at top right, rgb(124 58 237 / 0.18), transparent 18rem),
     linear-gradient(180deg, #111827, #070b18);
@@ -99,7 +99,7 @@ function closeModal() {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 26px 26px 0;
+  padding: 30px 30px 0;
 }
 
 .modal__title {
@@ -113,26 +113,29 @@ function closeModal() {
   margin: 8px 0 0;
   color: var(--color-muted);
   line-height: 1.6;
+  font-size: 15px;
 }
 
 .modal__close {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 18px;
   color: var(--color-muted-strong);
-  background: rgb(255 255 255 / 0.06);
-  font-size: 28px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.04));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  font-size: 34px;
   line-height: 1;
   transition: 0.18s ease;
 }
 
 .modal__close:hover {
   color: var(--color-text);
-  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(148 163 184 / 0.22);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.06));
 }
 
 .modal-fade-enter-active,
@@ -153,5 +156,35 @@ function closeModal() {
 .modal-fade-enter-from .modal__content,
 .modal-fade-leave-to .modal__content {
   transform: translateY(12px) scale(0.985);
+}
+
+@media (max-width: 640px) {
+  .modal {
+    padding: 14px;
+  }
+
+  .modal__content {
+    border-radius: 28px;
+    max-height: calc(100vh - 28px);
+  }
+
+  .modal__header {
+    padding: 22px 20px 0;
+  }
+
+  .modal__title {
+    font-size: 22px;
+  }
+
+  .modal__description {
+    font-size: 14px;
+  }
+
+  .modal__close {
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+    font-size: 28px;
+  }
 }
 </style>

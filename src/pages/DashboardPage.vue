@@ -7,6 +7,7 @@ import PriorityPanel from '@/components/dashboard/PriorityPanel.vue'
 import LifeItemForm from '@/components/life/LifeItemForm.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import { useUiMode } from '@/composables/useUiMode'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useLifeItemsStore } from '@/stores/lifeItems'
 import { useToastStore } from '@/stores/toast'
@@ -26,6 +27,7 @@ const {
 } = storeToRefs(lifeItemsStore)
 
 const isCreateModalOpen = ref(false)
+const { isSimpleMode } = useUiMode()
 
 const priorityItems = computed(() => [
   ...expiredItems.value,
@@ -78,16 +80,65 @@ onMounted(async () => {
 
 <template>
   <AppLayout>
+    <template v-if="isSimpleMode">
+      <section class="card card--flat dashboard-section">
+        <div class="card__body simple-overview">
+          <div class="simple-overview__copy">
+            <span class="records-hero__eyebrow">Сегодня</span>
+            <h1 class="simple-overview__title">Спокойный обзор без визуального шума.</h1>
+            <p class="records-hero__text">
+              Только ближайшие записи, короткий фокус и советы без большого hero-экрана.
+            </p>
+          </div>
+
+          <div class="simple-overview__actions">
+            <AppButton @click="isCreateModalOpen = true">Добавить запись</AppButton>
+            <AppButton variant="secondary" @click="router.push('/appearance')">Настроить вид</AppButton>
+          </div>
+        </div>
+      </section>
+
+      <section class="simple-summary dashboard-section dashboard-section--delay-1" style="margin-top: 22px;">
+        <article class="simple-summary__card card card--flat">
+          <div class="card__body">
+            <span class="simple-summary__label">Срочно</span>
+            <strong>{{ expiredItems.length }}</strong>
+            <small>просрочено</small>
+          </div>
+        </article>
+
+        <article class="simple-summary__card card card--flat">
+          <div class="card__body">
+            <span class="simple-summary__label">Скоро</span>
+            <strong>{{ soonItems.length }}</strong>
+            <small>в ближайшие 30 дней</small>
+          </div>
+        </article>
+
+        <article class="simple-summary__card card card--flat">
+          <div class="card__body">
+            <span class="simple-summary__label">Позже</span>
+            <strong>{{ laterItems.length }}</strong>
+            <small>под контролем</small>
+          </div>
+        </article>
+      </section>
+    </template>
+
     <DashboardHero
+      v-else
       :expired-count="expiredItems.length"
       :soon-count="soonItems.length"
       @create="isCreateModalOpen = true"
       @open-records="router.push('/records')"
     />
 
-    <section class="dashboard-grid dashboard-section dashboard-section--delay-1" style="margin-top: 22px">
+    <section
+      :class="isSimpleMode ? 'simple-dashboard dashboard-section dashboard-section--delay-2' : 'dashboard-grid dashboard-section dashboard-section--delay-1'"
+      style="margin-top: 22px"
+    >
       <div class="stack">
-        <section class="card card--product">
+        <section :class="isSimpleMode ? 'card card--flat' : 'card card--product'">
           <div class="card__body">
             <header class="section-header">
               <div>
@@ -148,9 +199,40 @@ onMounted(async () => {
             </p>
           </div>
         </section>
+
+        <section v-if="isSimpleMode" class="card card--flat">
+          <div class="card__body">
+            <header class="section-header">
+              <div>
+                <h2 class="section-header__title">Фокус на сейчас</h2>
+                <p class="section-header__description">
+                  Короткий список того, что лучше закрыть в первую очередь.
+                </p>
+              </div>
+            </header>
+
+            <div v-if="priorityItems.length" class="mini-list" style="margin-top: 18px;">
+              <RouterLink
+                v-for="item in priorityItems"
+                :key="item.id"
+                :to="`/items/${item.id}`"
+                class="mini-item"
+              >
+                <div>
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ formatDateRu(item.due_date) }}</span>
+                </div>
+
+                <span>{{ formatDaysLeft(getDaysUntil(item.due_date), item.is_done) }}</span>
+              </RouterLink>
+            </div>
+
+            <p v-else class="state-text">Срочных действий нет. Всё выглядит спокойно.</p>
+          </div>
+        </section>
       </div>
 
-      <aside class="side-panel">
+      <aside v-if="!isSimpleMode" class="side-panel">
         <PriorityPanel :items="priorityItems" :loading="isLoading" />
       </aside>
     </section>
@@ -179,14 +261,21 @@ onMounted(async () => {
           </article>
         </div>
 
-        <div v-else class="tips-grid">
+        <div v-else :class="isSimpleMode ? 'simple-tips-list' : 'tips-grid'">
           <article
             v-for="(tip, index) in tips"
             :key="tip"
-            class="tip-card tip-card--wide"
+            :class="isSimpleMode ? 'simple-tip-row' : 'tip-card tip-card--wide'"
           >
-            <span class="tip-card__index">0{{ index + 1 }}</span>
-            <p>{{ tip }}</p>
+            <template v-if="isSimpleMode">
+              <span class="simple-tip-row__index">0{{ index + 1 }}</span>
+              <p>{{ tip }}</p>
+            </template>
+
+            <template v-else>
+              <span class="tip-card__index">0{{ index + 1 }}</span>
+              <p>{{ tip }}</p>
+            </template>
           </article>
         </div>
       </div>

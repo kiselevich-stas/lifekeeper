@@ -4,6 +4,7 @@ import * as echarts from 'echarts'
 import { storeToRefs } from 'pinia'
 import AppChart from '@/components/ui/AppChart.vue'
 import StatCard from '@/components/ui/StatCard.vue'
+import { useUiMode } from '@/composables/useUiMode'
 import {
   LIFE_ITEM_CATEGORY_ICONS,
   LIFE_ITEM_CATEGORY_LABELS,
@@ -27,6 +28,7 @@ const {
 } = storeToRefs(lifeItemsStore)
 
 const doneCount = computed(() => items.value.filter((item) => item.is_done).length)
+const { isSimpleMode } = useUiMode()
 
 const categoryChart = computed(() => {
   const map = new Map<LifeItemCategory, number>()
@@ -188,13 +190,15 @@ onMounted(async () => {
 
 <template>
   <AppLayout>
-    <section class="records-hero card card--product">
+    <section :class="isSimpleMode ? 'card card--flat dashboard-section' : 'records-hero card card--product dashboard-section'">
       <div class="card__body records-hero__body">
         <div>
           <span class="records-hero__eyebrow">Статистика</span>
-          <h1 class="records-hero__title">Визуальная картина по срокам, статусам и категориям.</h1>
+          <h1 class="records-hero__title">
+            {{ isSimpleMode ? 'Спокойная сводка по срокам без тяжёлых графиков.' : 'Визуальная картина по срокам, статусам и категориям.' }}
+          </h1>
           <p class="records-hero__text">
-            Отдельная страница аналитики, чтобы главная оставалась лёгкой, а все графики жили в одном месте.
+            {{ isSimpleMode ? 'В минимализме здесь остаются только главные числа, категории и короткие выводы.' : 'Отдельная страница аналитики, чтобы главная оставалась лёгкой, а все графики жили в одном месте.' }}
           </p>
         </div>
 
@@ -212,7 +216,7 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section v-if="isLoading" class="stats-grid" style="margin-top: 22px">
+    <section v-if="isLoading" class="stats-grid dashboard-section dashboard-section--delay-1" style="margin-top: 22px">
       <article
         v-for="index in 4"
         :key="index"
@@ -226,7 +230,7 @@ onMounted(async () => {
       </article>
     </section>
 
-    <section v-else class="stats-grid" style="margin-top: 22px">
+    <section v-else class="stats-grid dashboard-section dashboard-section--delay-1" style="margin-top: 22px">
       <StatCard
         label="Просрочено"
         :value="expiredItems.length"
@@ -260,13 +264,13 @@ onMounted(async () => {
       />
     </section>
 
-    <section v-if="errorMessage" class="card card--flat" style="margin-top: 22px">
+    <section v-if="errorMessage" class="card card--flat dashboard-section dashboard-section--delay-2" style="margin-top: 22px">
       <div class="card__body">
         <p class="state-text state-text--error">{{ errorMessage }}</p>
       </div>
     </section>
 
-    <section v-else-if="isLoading" class="insights-grid" style="margin-top: 22px">
+    <section v-else-if="isLoading" class="insights-grid dashboard-section dashboard-section--delay-2" style="margin-top: 22px">
       <section class="card card--product">
         <div class="card__body">
           <header class="section-header">
@@ -315,7 +319,11 @@ onMounted(async () => {
       </section>
     </section>
 
-    <section v-else class="insights-grid" style="margin-top: 22px">
+    <section
+      v-else-if="!isSimpleMode"
+      class="insights-grid dashboard-section dashboard-section--delay-2"
+      style="margin-top: 22px"
+    >
       <section class="card card--product">
         <div class="card__body">
           <header class="section-header">
@@ -347,6 +355,76 @@ onMounted(async () => {
           <p v-else class="state-text">
             Пока нет данных для графика. Добавь несколько записей, и здесь появится структура по категориям.
           </p>
+        </div>
+      </section>
+    </section>
+
+    <section
+      v-else
+      class="simple-stats-layout dashboard-section dashboard-section--delay-2"
+      style="margin-top: 22px"
+    >
+      <section class="card card--flat">
+        <div class="card__body">
+          <header class="section-header">
+            <div>
+              <h2 class="section-header__title">Распределение по категориям</h2>
+              <p class="section-header__description">
+                Спокойный список вместо графика, чтобы быстро понять структуру записей.
+              </p>
+            </div>
+          </header>
+
+          <div v-if="categoryChart.length" class="simple-category-list">
+            <article
+              v-for="category in categoryChart"
+              :key="category.key"
+              class="simple-category-row"
+            >
+              <div class="simple-category-row__head">
+                <strong>{{ category.icon }} {{ category.label }}</strong>
+                <span>{{ category.value }}</span>
+              </div>
+              <div class="chart-row__track">
+                <span
+                  class="chart-row__fill chart-row__fill--primary"
+                  :style="{ width: `${Math.max(12, (category.value / Math.max(items.length, 1)) * 100)}%` }"
+                />
+              </div>
+            </article>
+          </div>
+
+          <p v-else class="state-text">
+            Пока нет данных для структуры. Добавь записи, и здесь появится сводка.
+          </p>
+        </div>
+      </section>
+
+      <section class="card card--flat">
+        <div class="card__body">
+          <header class="section-header">
+            <div>
+              <h2 class="section-header__title">Короткие выводы</h2>
+              <p class="section-header__description">
+                Минимальный аналитический блок без отдельной визуализации.
+              </p>
+            </div>
+          </header>
+
+          <div class="simple-tips-list">
+            <article class="simple-tip-row">
+              <span class="simple-tip-row__index">01</span>
+              <p>Просроченных записей сейчас {{ expiredItems.length }}, поэтому главный риск виден сразу без диаграмм.</p>
+            </article>
+            <article class="simple-tip-row">
+              <span class="simple-tip-row__index">02</span>
+              <p>В зоне “скоро” находится {{ soonItems.length }} записей — это текущая рабочая нагрузка на ближайший месяц.</p>
+            </article>
+            <article class="simple-tip-row">
+              <span class="simple-tip-row__index">03</span>
+              <p>Закрыто {{ doneCount }} записей, так что можно быстро оценить, насколько система уже разгружена.</p>
+            </article>
+          </div>
         </div>
       </section>
     </section>

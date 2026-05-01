@@ -7,6 +7,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import { useUiMode } from '@/composables/useUiMode'
 import {
   LIFE_ITEM_FILTER_CATEGORY_OPTIONS,
   LIFE_ITEM_STATUS_OPTIONS,
@@ -33,6 +34,7 @@ const { filteredItems } = useLifeItemFilters(items, {
 })
 
 const doneCount = computed(() => items.value.filter((item) => item.is_done).length)
+const { isSimpleMode } = useUiMode()
 
 async function handleCreated() {
   isCreateModalOpen.value = false
@@ -76,17 +78,19 @@ onMounted(async () => {
 
 <template>
   <AppLayout>
-    <section class="records-hero card card--product">
+    <section :class="isSimpleMode ? 'card card--flat dashboard-section' : 'records-hero card card--product dashboard-section'">
       <div class="card__body records-hero__body">
         <div>
-          <span class="records-hero__eyebrow">Все записи</span>
-          <h1 class="records-hero__title">Полный список сроков, документов и регулярных платежей.</h1>
+          <span class="records-hero__eyebrow">{{ isSimpleMode ? 'Библиотека записей' : 'Все записи' }}</span>
+          <h1 class="records-hero__title">
+            {{ isSimpleMode ? 'Компактный список со спокойной навигацией и фильтрами.' : 'Полный список сроков, документов и регулярных платежей.' }}
+          </h1>
           <p class="records-hero__text">
-            Здесь собраны все записи. Можно быстро фильтровать, искать и добавлять новые.
+            {{ isSimpleMode ? 'Без акцентного hero: только поиск, фильтры и удобный список.' : 'Здесь собраны все записи. Можно быстро фильтровать, искать и добавлять новые.' }}
           </p>
         </div>
 
-        <div class="records-hero__meta">
+        <div :class="isSimpleMode ? 'simple-inline-metrics' : 'records-hero__meta'">
           <div class="records-metric">
             <strong>{{ items.length }}</strong>
             <span>всего записей</span>
@@ -98,24 +102,24 @@ onMounted(async () => {
           </div>
 
           <AppButton size="lg" @click="isCreateModalOpen = true">
-            Добавить запись
+            {{ isSimpleMode ? 'Новая запись' : 'Добавить запись' }}
           </AppButton>
         </div>
       </div>
     </section>
 
-    <section class="card card--product" style="margin-top: 22px">
+    <section :class="isSimpleMode ? 'card card--flat dashboard-section dashboard-section--delay-1' : 'card card--product dashboard-section dashboard-section--delay-1'" style="margin-top: 22px">
       <div class="card__body">
         <header class="section-header">
           <div>
             <h2 class="section-header__title">Записи</h2>
             <p class="section-header__description">
-              Полный список со всеми актуальными сроками и быстрыми действиями.
+              {{ isSimpleMode ? 'Минималистичный рабочий список без лишних декоративных блоков.' : 'Полный список со всеми актуальными сроками и быстрыми действиями.' }}
             </p>
           </div>
         </header>
 
-        <div class="filters-grid">
+        <div :class="isSimpleMode ? 'filters-grid filters-grid--simple' : 'filters-grid'">
           <AppInput v-model="search" placeholder="Поиск по названию" />
 
           <AppSelect
@@ -127,6 +131,12 @@ onMounted(async () => {
             v-model="selectedStatus"
             :options="LIFE_ITEM_STATUS_OPTIONS"
           />
+        </div>
+
+        <div v-if="isSimpleMode && !isLoading && !errorMessage" class="records-simple-meta">
+          <span>Найдено: {{ filteredItems.length }}</span>
+          <span>Открытых: {{ items.length - doneCount }}</span>
+          <span>Закрытых: {{ doneCount }}</span>
         </div>
 
         <div v-if="isLoading" class="items-list">
