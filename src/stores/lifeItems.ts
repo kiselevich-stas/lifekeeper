@@ -9,6 +9,7 @@ export const useLifeItemsStore = defineStore('lifeItems', () => {
   const items = ref<LifeItem[]>([])
   const isLoading = ref(false)
   const errorMessage = ref<string | null>(null)
+  const hasLoaded = ref(false)
 
   const expiredItems = computed(() => items.value.filter((item) => getLifeItemStatus(item) === 'expired'))
   const soonItems = computed(() => items.value.filter((item) => getLifeItemStatus(item) === 'soon'))
@@ -18,11 +19,21 @@ export const useLifeItemsStore = defineStore('lifeItems', () => {
   /**
    * Загружает активные записи пользователя из Supabase или demo-хранилища.
    */
-  async function loadItems() {
+  async function loadItems(options?: { force?: boolean }) {
+    if (hasLoaded.value && !options?.force) {
+      return items.value
+    }
+
+    if (isLoading.value) {
+      return items.value
+    }
+
     try {
       isLoading.value = true
       errorMessage.value = null
       items.value = await fetchLifeItems()
+      hasLoaded.value = true
+      return items.value
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : 'Не удалось загрузить записи.'
       throw error
@@ -37,6 +48,7 @@ export const useLifeItemsStore = defineStore('lifeItems', () => {
   async function createItem(payload: CreateLifeItemInput, userId: string) {
     const createdItem = await createLifeItem(payload, userId)
     items.value = [createdItem, ...items.value]
+    hasLoaded.value = true
     return createdItem
   }
 
@@ -55,6 +67,7 @@ export const useLifeItemsStore = defineStore('lifeItems', () => {
   async function archiveItem(id: string) {
     await archiveLifeItem(id)
     items.value = items.value.filter((item) => item.id !== id)
+    hasLoaded.value = true
   }
 
   /**
@@ -63,12 +76,14 @@ export const useLifeItemsStore = defineStore('lifeItems', () => {
   async function removeItem(id: string) {
     await deleteLifeItem(id)
     items.value = items.value.filter((item) => item.id !== id)
+    hasLoaded.value = true
   }
 
   return {
     items,
     isLoading,
     errorMessage,
+    hasLoaded,
     expiredItems,
     soonItems,
     laterItems,

@@ -46,10 +46,10 @@ async function handleLogout() {
         <span class="sidebar__link-text">Записи</span>
       </RouterLink>
 
-      <a class="sidebar__link" href="#priority">
-        <span class="sidebar__link-icon">!</span>
-        <span class="sidebar__link-text">Ближайшее</span>
-      </a>
+      <RouterLink to="/statistics" class="sidebar__link">
+        <span class="sidebar__link-icon">◔</span>
+        <span class="sidebar__link-text">Статистика</span>
+      </RouterLink>
     </nav>
 
     <section class="sidebar__insight">

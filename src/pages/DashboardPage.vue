@@ -7,8 +7,6 @@ import PriorityPanel from '@/components/dashboard/PriorityPanel.vue'
 import LifeItemForm from '@/components/life/LifeItemForm.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
-import StatCard from '@/components/ui/StatCard.vue'
-import { useFocusScore } from '@/composables/useFocusScore'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { useLifeItemsStore } from '@/stores/lifeItems'
 import { useToastStore } from '@/stores/toast'
@@ -28,7 +26,6 @@ const {
 } = storeToRefs(lifeItemsStore)
 
 const isCreateModalOpen = ref(false)
-const { focusScore } = useFocusScore(items)
 
 const priorityItems = computed(() => [
   ...expiredItems.value,
@@ -82,46 +79,11 @@ onMounted(async () => {
 <template>
   <AppLayout>
     <DashboardHero
-      :focus-score="focusScore"
       :expired-count="expiredItems.length"
       :soon-count="soonItems.length"
       @create="isCreateModalOpen = true"
       @open-records="router.push('/records')"
     />
-
-    <section class="stats-grid">
-      <StatCard
-        label="Всего записей"
-        :value="items.length"
-        hint="Активные жизненные сроки"
-        icon="📦"
-        variant="primary"
-      />
-
-      <StatCard
-        label="Просрочено"
-        :value="expiredItems.length"
-        hint="Нужно проверить в первую очередь"
-        icon="!"
-        variant="danger"
-      />
-
-      <StatCard
-        label="Скоро"
-        :value="soonItems.length"
-        hint="Истекает в ближайшие 30 дней"
-        icon="⏳"
-        variant="warning"
-      />
-
-      <StatCard
-        label="Позже"
-        :value="laterItems.length"
-        hint="Пока всё спокойно"
-        icon="✓"
-        variant="success"
-      />
-    </section>
 
     <section class="dashboard-grid" style="margin-top: 22px">
       <div class="stack">
@@ -140,7 +102,23 @@ onMounted(async () => {
               </AppButton>
             </header>
 
-            <p v-if="isLoading" class="state-text">Загружаем записи...</p>
+            <div v-if="isLoading" class="upcoming-list">
+              <article
+                v-for="index in 5"
+                :key="index"
+                class="upcoming-card"
+              >
+                <div class="upcoming-card__main" style="flex: 1 1 auto;">
+                  <div class="skeleton-line skeleton-line--title" />
+                  <div class="skeleton-line skeleton-line--meta" style="margin-top: 10px;" />
+                </div>
+
+                <div class="upcoming-card__side" style="min-width: 96px;">
+                  <div class="skeleton-line skeleton-line--number" />
+                  <div class="skeleton-line skeleton-line--meta" style="margin-top: 10px; margin-left: auto;" />
+                </div>
+              </article>
+            </div>
 
             <p v-else-if="errorMessage" class="state-text state-text--error">
               {{ errorMessage }}
@@ -173,32 +151,45 @@ onMounted(async () => {
       </div>
 
       <aside class="side-panel">
-        <PriorityPanel :items="priorityItems" />
-
-        <section class="card card--flat">
-          <div class="card__body">
-            <header class="section-header">
-              <div>
-                <h2 class="section-header__title">Советы</h2>
-                <p class="section-header__description">
-                  Короткие рекомендации на основе текущего состояния твоих записей.
-                </p>
-              </div>
-            </header>
-
-            <div class="tips-list">
-              <article
-                v-for="(tip, index) in tips"
-                :key="tip"
-                class="tip-card"
-              >
-                <span class="tip-card__index">0{{ index + 1 }}</span>
-                <p>{{ tip }}</p>
-              </article>
-            </div>
-          </div>
-        </section>
+        <PriorityPanel :items="priorityItems" :loading="isLoading" />
       </aside>
+    </section>
+
+    <section class="card card--flat" style="margin-top: 22px">
+      <div class="card__body">
+        <header class="section-header">
+          <div>
+            <h2 class="section-header__title">Советы</h2>
+            <p class="section-header__description">
+              Короткие рекомендации на основе текущего состояния твоих записей.
+            </p>
+          </div>
+        </header>
+
+        <div v-if="isLoading" class="tips-grid">
+          <article
+            v-for="index in 3"
+            :key="index"
+            class="tip-card tip-card--wide"
+          >
+            <div class="skeleton-line skeleton-line--eyebrow" />
+            <div class="skeleton-line skeleton-line--paragraph" style="margin-top: 16px;" />
+            <div class="skeleton-line skeleton-line--paragraph" style="margin-top: 10px;" />
+            <div class="skeleton-line skeleton-line--paragraph-short" style="margin-top: 10px;" />
+          </article>
+        </div>
+
+        <div v-else class="tips-grid">
+          <article
+            v-for="(tip, index) in tips"
+            :key="tip"
+            class="tip-card tip-card--wide"
+          >
+            <span class="tip-card__index">0{{ index + 1 }}</span>
+            <p>{{ tip }}</p>
+          </article>
+        </div>
+      </div>
     </section>
 
     <AppModal

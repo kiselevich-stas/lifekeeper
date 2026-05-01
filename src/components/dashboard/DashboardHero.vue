@@ -2,7 +2,6 @@
 import AppButton from '@/components/ui/AppButton.vue'
 
 defineProps<{
-  focusScore: number
   expiredCount: number
   soonCount: number
 }>()
@@ -38,26 +37,5 @@ const emit = defineEmits<{
         </AppButton>
       </div>
     </div>
-
-    <aside class="card card--product hero-panel">
-      <div class="hero-panel__top">
-        <div>
-          <span class="hero-panel__label">Focus score</span>
-          <strong>{{ focusScore }}%</strong>
-        </div>
-
-        <span class="hero-panel__icon">⚡</span>
-      </div>
-
-      <div class="hero-progress">
-        <span :style="{ width: `${focusScore}%` }" />
-      </div>
-
-      <p class="hero-panel__text">
-        <b>{{ expiredCount }}</b> просрочено,
-        <b>{{ soonCount }}</b> скоро истекает.
-        Чем меньше срочных записей, тем выше показатель порядка.
-      </p>
-    </aside>
   </section>
 </template>
