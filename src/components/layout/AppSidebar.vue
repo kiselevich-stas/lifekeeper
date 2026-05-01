@@ -29,7 +29,7 @@ async function handleLogout() {
     <RouterLink to="/" class="sidebar__logo">
       <span class="logo-mark">L</span>
 
-      <span>
+      <span class="sidebar__brand">
         <strong class="sidebar__title">LifeKeeper</strong>
         <span class="sidebar__subtitle">личный центр сроков</span>
       </span>
@@ -51,15 +51,6 @@ async function handleLogout() {
         <span class="sidebar__link-text">Статистика</span>
       </RouterLink>
     </nav>
-
-    <section class="sidebar__insight">
-      <div class="sidebar__insight-icon">⚡</div>
-      <strong>Фокус на порядке</strong>
-      <p>
-        Держи под рукой документы, платежи и подписки — именно они чаще всего
-        превращаются в срочные проблемы.
-      </p>
-    </section>
 
     <footer class="sidebar__footer">
       <div class="sidebar__footer-top">
